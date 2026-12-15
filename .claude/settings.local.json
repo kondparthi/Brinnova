@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Content \"$env:TEMP\\\\Remove-WAHRegistry.log\" -ErrorAction SilentlyContinue | Select-Object -Last 20)",
+      "PowerShell(reg query \"HKCU\\\\Software\\\\WAH\" 2>&1)"
+    ]
+  }
+}
