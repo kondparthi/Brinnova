@@ -37,33 +37,22 @@ react)
   done
 
   # Internal vhost that serves the old site exactly as before (only reachable from this server)
-  sudo tee $OLD_VHOST >/dev/null <<'EOV'
-Listen 127.0.0.1:8081
-<VirtualHost 127.0.0.1:8081>
-  ServerName oldsite.internal
-  DocumentRoot /opt/bitnami/wordpress
-  SetEnvIf X-Forwarded-Proto https HTTPS=on
-  <Directory "/opt/bitnami/wordpress">
-    Options -Indexes +FollowSymLinks -MultiViews
-    AllowOverride None
-    Require all granted
-    RewriteEngine On
-    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-    RewriteBase /
-    RewriteRule ^index\.php$ - [L]
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule . /index.php [L]
-    <FilesMatch "\.(bak|bak2|bak-gtm|sql|log|txt|zip|csv)$">
-      Require all denied
-    </FilesMatch>
-    <Files xmlrpc.php>
-      Require all denied
-    </Files>
-  </Directory>
-  Include "/opt/bitnami/apache/conf/vhosts/htaccess/wordpress-htaccess.conf"
-</VirtualHost>
-EOV
+  # Same Directory/rewrite rules the old site used, copied from the original config
+  OLD_DIR_RULES=$(awk '/<Directory "\/opt\/bitnami\/wordpress">/{on=1} on && !/<\/VirtualHost>/{print}' $ORIG/wordpress-vhost.conf)
+  {
+    echo "Listen 127.0.0.1:8081"
+    echo "<VirtualHost 127.0.0.1:8081>"
+    echo "  ServerName oldsite.internal"
+    echo "  DocumentRoot /opt/bitnami/wordpress"
+    echo "  SetEnvIf X-Forwarded-Proto https HTTPS=on"
+    echo "$OLD_DIR_RULES"
+    echo "  <Directory \"/opt/bitnami/wordpress\">"
+    echo "    <FilesMatch \"\\.(bak|bak2|bak-gtm|sql|log|txt|zip|csv)\$\">"
+    echo "      Require all denied"
+    echo "    </FilesMatch>"
+    echo "  </Directory>"
+    echo "</VirtualHost>"
+  } | sudo tee $OLD_VHOST >/dev/null
 
   OLD_RE=$(echo $OLD_SITE_URLS | tr ' ' '|')
   OLD_BLOCK="  # Old landing pages -> old site
