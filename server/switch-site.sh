@@ -59,6 +59,8 @@ react)
   RequestHeader set X-Forwarded-Proto \"https\"
   ProxyPassMatch \"^/(($OLD_RE)(/.*)?)\$\" \"http://127.0.0.1:8081/\$1\"
   ProxyPassReverse / http://127.0.0.1:8081/
+  ProxyPassReverse / http://www.brinnovacare.com/
+  ProxyPassReverse / http://brinnovacare.com/
   # Old site's CSS/JS/images/fonts and form handlers, only when the React build has no such file
   RewriteEngine On
   RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
